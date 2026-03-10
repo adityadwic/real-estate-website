@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("visitor") // "admin", "agent", "visitor"
+  createdAt    DateTime @default(now())
+
+  properties  Property[]
+  visitorChats ChatRoom[] @relation("VisitorChats")
+  agentChats   ChatRoom[] @relation("AgentChats")
+  messages     Message[]
+  savedProperties SavedProperty[]
+}
+
+model Property {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  price       Float
+  address     String
+  city        String
+  propertyType String  @default("house")
+  bedrooms    Int
+  bathrooms   Int
+  areaSize    Float
+  status      String   @default("published")
+  imageUrl    String?
+  latitude    Float
+  longitude   Float
+  createdBy   Int
+  createdAt   DateTime @default(now())
+
+  agent     User       @relation(fields: [createdBy], references: [id])
+  chatRooms ChatRoom[]
+  savedBy   SavedProperty[]
+}
+
+model ChatRoom {
+  id         Int      @id @default(autoincrement())
+  propertyId Int
+  visitorId  Int
+  agentId    Int
+  createdAt  DateTime @default(now())
+
+  property Property  @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  visitor  User      @relation("VisitorChats", fields: [visitorId], references: [id])
+  agent    User      @relation("AgentChats", fields: [agentId], references: [id])
+  messages Message[]
+
+  @@unique([propertyId, visitorId, agentId])
+}
+
+model Message {
+  id          Int      @id @default(autoincrement())
+  chatRoomId  Int
+  senderId    Int
+  messageText String
+  createdAt   DateTime @default(now())
+
+  chatRoom ChatRoom @relation(fields: [chatRoomId], references: [id], onDelete: Cascade)
+  sender   User     @relation(fields: [senderId], references: [id])
+}
+
+model SavedProperty {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  propertyId Int
+  createdAt  DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, propertyId])
+}

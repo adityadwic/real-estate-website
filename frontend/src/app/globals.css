@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+  --color-blue-700: #1d4ed8;
+}
+
+@layer base {
+  html, body {
+    @apply h-full w-full m-0 p-0;
+  }
+}
+
+/* Custom map marker styles */
+.leaflet-popup-content-wrapper {
+  @apply rounded-xl shadow-lg border-0;
+}
+.leaflet-popup-content {
+  @apply m-0 p-0;
+}
+.leaflet-container {
+  font-family: inherit;
+  z-index: 10;
+}
